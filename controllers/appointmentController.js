@@ -101,3 +101,16 @@ export async function getAppointmentsByDoctor(req, res) {
     }
 }
 
+export async function updateAppointmentStatus(req, res) {
+    try {
+        const appointment = await Patient.findOneAndUpdate(
+            {appointmentID: req.params.appointmentID},
+            {appointmentStatus: req.body.appointmentStatus},
+             
+        );
+        return res.status(200).json({message: "Appointment status updated successfully", appointment});
+
+    } catch (error) {
+        return res.status(500).json({ message: "Could not update appointment status" });
+    }
+}
