@@ -18,6 +18,12 @@ const doctorSchema = new mongoose.Schema(
         type: String,
         required: true,
     },
+    doctorImage:{
+        type: String,
+        required: true,
+    }
 });
 
 const Doctor = mongoose.model("Doctor", doctorSchema);
+
+export default Doctor;
