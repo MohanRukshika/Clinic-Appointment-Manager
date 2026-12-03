@@ -1,5 +1,5 @@
 import express from "express";
-import { createDoctor,getAllDoctors } from "../controllers/doctorController";
+import { createDoctor,getAllDoctors } from "../controllers/doctorController.js";
 
 const doctorRouter = express.Router();
 

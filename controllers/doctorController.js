@@ -1,4 +1,4 @@
-import Doctor from "../models/doctorModel.js";
+import Doctor from "../models/doctor.js";
 
 export async function createDoctor(req, res) {
     try {
