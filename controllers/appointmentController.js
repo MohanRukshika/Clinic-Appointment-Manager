@@ -49,6 +49,9 @@ export async function getAllAppointments(req, res) {
 
 export async function getAppointmentById(req, res) {
     try {
+        if(!isAdmin(req,res)) {
+            return res.status(403).json({message:"Forbidden: Only admin can view appointment by ID"});
+        }
         const appointment = await Patient.findOne({
             appointmentID: req.params.appointmentID
         });
@@ -78,6 +81,9 @@ export async function updateAppointment(req, res) {
 
 export async function deleteAppointment(req, res) {
     try { 
+        if(!isAdmin(req,res)) {
+            return res.status(403).json({message:"Forbidden: Only admin can delete appointments"});
+        }
         const appointment = await Patient.deleteOne({
             appointmentID:req.params.appointmentID
         })
@@ -114,3 +120,11 @@ export async function updateAppointmentStatus(req, res) {
         return res.status(500).json({ message: "Could not update appointment status" });
     }
 }
+
+export function isAdmin(req, res) {
+    if(req.user.role == null || req.user.role !== "admin") {
+        return false;
+    }
+     return true;
+    
+} 
