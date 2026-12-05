@@ -4,8 +4,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export default function authentication(req,res,next) {
-    const token = req.headers.authorization?.split(' ')[1];
-    if(!token) {
+    const [scheme, token] = req.headers.authorization?.split(' ') ?? [];
+    if(scheme !== 'Bearer' || !token) {
         return res.status(401).json({message:"Unauthorized"});
     }
 
@@ -16,4 +16,11 @@ export default function authentication(req,res,next) {
         req.user = decoded;
         next();
     });
+}
+
+export function requireAdmin(req, res, next) {
+    if (req.user?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden: Admin access required" });
+    }
+    next();
 }

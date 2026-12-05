@@ -1,4 +1,3 @@
-import e from 'express';
 import mongoose from 'mongoose';
 
 const patientSchema = new mongoose.Schema({
@@ -8,7 +7,6 @@ const patientSchema = new mongoose.Schema({
     },
     email: {
         type: String,
-        unique: true,
         required: true
     },
     lastName: {

@@ -2,7 +2,9 @@ import express from "express"
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import appointmentRouter from "./routers/appointmentRouter.js";
-import doctorRouter from "./routers/doctorRoute.js";
+import adminRouter from "./routers/adminRoute.js";
+import userRouter from "./routers/userRoute.js";
+import doctorRouter from "./routers/doctorRouter.js";
 
 let app = express();
 dotenv.config(); //reads env file and sets the environment variables and parse the values into process.env object
@@ -15,11 +17,13 @@ mongoose.connect(mongodbURI).then(()=>{
     console.log("Error connecting to MongoDB", err);
 });
 
-app.listen(3000,()=>{
-    console.log("Server is running on port 3000");
-});
-
 app.use(express.json());
 
 app.use("/api/appointments", appointmentRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/users", userRouter);
 app.use("/api/doctors", doctorRouter);
+
+app.listen(3000,()=>{
+    console.log("Server is running on port 3000");
+});

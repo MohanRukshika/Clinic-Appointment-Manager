@@ -14,12 +14,12 @@ export async function createAppointment(req, res) {
         const newAppointment = new Patient({
             firstName: req.body.firstName,
             lastName: req.body.lastName,
+            email: req.body.email,
             age: req.body.age,
             phoneNumber: req.body.phoneNumber,
             appointmentDate: req.body.appointmentDate,
             appointmentTime: req.body.appointmentTime,
             doctorName: req.body.doctorName,
-            appointmentStatus: req.body.appointmentStatus,
             appointmentID
         });
 
@@ -49,9 +49,6 @@ export async function getAllAppointments(req, res) {
 
 export async function getAppointmentById(req, res) {
     try {
-        if(!isAdmin(req,res)) {
-            return res.status(403).json({message:"Forbidden: Only admin can view appointment by ID"});
-        }
         const appointment = await Patient.findOne({
             appointmentID: req.params.appointmentID
         });
@@ -67,27 +64,36 @@ export async function getAppointmentById(req, res) {
 
 export async function updateAppointment(req, res) {
     try {
-        const appointment = await Patient.UpdateOne(
+        const updates = {};
+        for (const field of ["firstName", "lastName", "email", "age", "phoneNumber", "appointmentDate", "appointmentTime", "doctorName", "appointmentStatus"]) {
+            if (req.body[field] !== undefined) updates[field] = req.body[field];
+        }
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ message: "Provide at least one appointment field to update" });
+        }
+        const appointment = await Patient.findOneAndUpdate(
             { appointmentID: req.params.appointmentID },
-            { firstName: req.body.firstName,lastName: req.body.lastName, age: req.body.age, phoneNumber: req.body.phoneNumber, appointmentDate: req.body.appointmentDate, appointmentTime: req.body.appointmentTime, doctorName: req.body.doctorName, appointmentStatus: req.body.appointmentStatus    },
+            { $set: updates },
+            { new: true, runValidators: true }
         )
-
-        res.status(200).json({message:"Appointment updated successfully", appointment})
+        if (!appointment) return res.status(404).json({ message: "Appointment not found" });
+        return res.status(200).json({message:"Appointment updated successfully", appointment})
 
     }catch (error) {
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({ message: error.message });
+        }
         return res.status(500).json({ message: "Could not update appointment" });
     }
 }
 
 export async function deleteAppointment(req, res) {
     try { 
-        if(!isAdmin(req,res)) {
-            return res.status(403).json({message:"Forbidden: Only admin can delete appointments"});
-        }
         const appointment = await Patient.deleteOne({
             appointmentID:req.params.appointmentID
         })
-        res.status(200).json({message:"Appointment deleted successfully", appointment})
+        if (appointment.deletedCount === 0) return res.status(404).json({ message: "Appointment not found" });
+        return res.status(200).json({message:"Appointment deleted successfully", appointment})
     }catch (error) {
         return res.status(500).json({ message: "Could not delete appointment" });
     }
@@ -112,19 +118,15 @@ export async function updateAppointmentStatus(req, res) {
         const appointment = await Patient.findOneAndUpdate(
             {appointmentID: req.params.appointmentID},
             {appointmentStatus: req.body.appointmentStatus},
-             
+            { new: true, runValidators: true }
         );
+        if (!appointment) return res.status(404).json({ message: "Appointment not found" });
         return res.status(200).json({message: "Appointment status updated successfully", appointment});
 
     } catch (error) {
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({ message: error.message });
+        }
         return res.status(500).json({ message: "Could not update appointment status" });
     }
 }
-
-export function isAdmin(req, res) {
-    if(req.user.role == null || req.user.role !== "admin") {
-        return false;
-    }
-     return true;
-    
-} 

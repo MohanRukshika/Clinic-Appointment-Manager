@@ -1,13 +1,14 @@
 import express from "express";
 import { createAppointment,getAllAppointments, updateAppointmentStatus,updateAppointment,deleteAppointment,getAppointmentById} from "../controllers/appointmentController.js";
+import authentication, { requireAdmin } from "../middleware/authentication.js";
 
 const appointmentRouter = express.Router();
 
-appointmentRouter.post("/bookAppointment", createAppointment);
-appointmentRouter.get("/getAllAppointments", getAllAppointments);
-appointmentRouter.put("/updateAppointment/:appointmentID", updateAppointment);
-appointmentRouter.delete("/deleteAppointment/:appointmentID", deleteAppointment);
-appointmentRouter.get("/getAppointmentById/:appointmentID", getAppointmentById);
-appointmentRouter.put("/updateAppointmentStatus/:appointmentID", updateAppointmentStatus);
+appointmentRouter.post("/bookAppointment", authentication, createAppointment);
+appointmentRouter.get("/getAllAppointments", authentication, requireAdmin, getAllAppointments);
+appointmentRouter.put("/updateAppointment/:appointmentID", authentication, requireAdmin, updateAppointment);
+appointmentRouter.delete("/deleteAppointment/:appointmentID", authentication, requireAdmin, deleteAppointment);
+appointmentRouter.get("/getAppointmentById/:appointmentID", authentication, requireAdmin, getAppointmentById);
+appointmentRouter.put("/updateAppointmentStatus/:appointmentID", authentication, requireAdmin, updateAppointmentStatus);
 
 export default appointmentRouter;
