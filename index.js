@@ -5,6 +5,7 @@ import appointmentRouter from "./routers/appointmentRouter.js";
 import adminRouter from "./routers/adminRoute.js";
 import userRouter from "./routers/userRoute.js";
 import doctorRouter from "./routers/doctorRouter.js";
+import cors from "cors";
 
 let app = express();
 dotenv.config(); //reads env file and sets the environment variables and parse the values into process.env object
@@ -18,7 +19,7 @@ mongoose.connect(mongodbURI).then(()=>{
 });
 
 app.use(express.json());
-
+app.use(cors());
 app.use("/api/appointments", appointmentRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/users", userRouter);
