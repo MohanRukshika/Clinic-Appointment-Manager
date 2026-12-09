@@ -5,6 +5,7 @@ export async function createDoctor(req, res) {
         const newDoctor = new Doctor({
             name: req.body.name,
             specialization: req.body.specialization,
+            AvailableDate:req.body.AvailableDate,
             AvailableDays: req.body.AvailableDays,
             availabilityTime: req.body.availabilityTime,
             doctorImage: req.body.doctorImage

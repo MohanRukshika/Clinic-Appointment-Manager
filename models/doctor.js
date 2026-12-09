@@ -14,6 +14,10 @@ const doctorSchema = new mongoose.Schema(
         type: [String],
         required: true,
     },
+    AvailableDate : {
+        type:Date,
+        required:true
+    },
     availabilityTime: {
         type: String,
         required: true,
@@ -21,6 +25,11 @@ const doctorSchema = new mongoose.Schema(
     doctorImage:{
         type: String,
         required: true,
+    },
+    availability:{
+        type:Boolean,
+        required:true,
+        default:true
     }
 });
 

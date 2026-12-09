@@ -1,5 +1,6 @@
 import Patient from "../models/patient.js";
 import Counter from "../models/counter.js";
+import Doctor from "../models/doctor.js";
 
 export async function createAppointment(req, res) {
     try {
@@ -130,3 +131,51 @@ export async function updateAppointmentStatus(req, res) {
         return res.status(500).json({ message: "Could not update appointment status" });
     }
 }
+
+
+export async function searchAppointment(req, res) {
+    try {
+        const { specialization, doctorName, appointmentDate } = req.query;
+
+        const filter = {};
+
+        // Filter by specialization
+        if (specialization) {
+            filter.specialization = {
+                $regex: specialization,
+                $options: "i"
+            };
+        }
+
+        // Filter by preferred doctor
+        if (doctorName) {
+            filter.name = {
+                $regex: doctorName,
+                $options: "i"
+            };
+        }
+
+        // Filter by appointment date
+        if (appointmentDate) {
+            const startDate = new Date(`${appointmentDate}T00:00:00`);
+            const endDate = new Date(`${appointmentDate}T23:59:59.999`);
+
+            filter.AvailableDate = {
+                $gte: startDate,
+                $lte: endDate
+            };
+        }
+
+        const appointments = await Doctor.find(filter);
+
+        res.status(200).json(appointments);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: "Error searching appointments"
+        });
+    }
+}
+
