@@ -18,6 +18,10 @@ mongoose.connect(mongodbURI).then(()=>{
     console.log("Error connecting to MongoDB", err);
 });
 
+// Base64 adds about one third to the original photo size.
+const doctorPhotoJson = express.json({ limit: "3mb" });
+app.post("/api/admin/createDoctor", doctorPhotoJson);
+app.put("/api/admin/doctors/:id", doctorPhotoJson);
 app.use(express.json());
 app.use(cors());
 app.use("/api/appointments", appointmentRouter);

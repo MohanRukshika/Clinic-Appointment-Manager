@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
 
 const patientSchema = new mongoose.Schema({
+    bookedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        index: true,
+        immutable: true
+    },
     firstName: {
         type: String,
         required: true

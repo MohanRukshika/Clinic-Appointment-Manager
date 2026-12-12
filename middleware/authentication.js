@@ -10,7 +10,7 @@ export default function authentication(req,res,next) {
     }
 
     jwt.verify(token, process.env.jwt_secret_key, (err, decoded) => {
-        if(err) {
+        if(err || !decoded?.id) {
             return res.status(401).json({message:"Unauthorized"});
         }
         req.user = decoded;

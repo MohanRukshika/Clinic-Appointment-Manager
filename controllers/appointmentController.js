@@ -7,12 +7,13 @@ export async function createAppointment(req, res) {
         const counter = await Counter.findByIdAndUpdate(
             "appointment",
             { $inc: { sequence: 1 } },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: "after" }
         );
 
         const appointmentID = `APT-${String(counter.sequence).padStart(4, "0")}`;
 
         const newAppointment = new Patient({
+            bookedBy: req.user.id,
             firstName: req.body.firstName,
             lastName: req.body.lastName,
             email: req.body.email,
@@ -48,6 +49,17 @@ export async function getAllAppointments(req, res) {
     }
 }
 
+export async function getMyAppointments(req, res) {
+    try {
+        const appointments = await Patient.find({ bookedBy: req.user.id })
+            .sort({ appointmentDate: 1, appointmentID: 1 })
+            .select("-bookedBy");
+        return res.json(appointments);
+    } catch (error) {
+        return res.status(500).json({ message: "Could not fetch your appointments" });
+    }
+}
+
 export async function getAppointmentById(req, res) {
     try {
         const appointment = await Patient.findOne({
@@ -63,19 +75,21 @@ export async function getAppointmentById(req, res) {
     }
 }
 
-export async function updateAppointment(req, res) {
+const patientFields = ["firstName", "lastName", "email", "age", "phoneNumber"];
+
+async function updateAppointmentFields(req, res, filter, fields) {
     try {
         const updates = {};
-        for (const field of ["firstName", "lastName", "email", "age", "phoneNumber", "appointmentDate", "appointmentTime", "doctorName", "appointmentStatus"]) {
-            if (req.body[field] !== undefined) updates[field] = req.body[field];
+        for (const field of fields) {
+            if (req.body?.[field] !== undefined) updates[field] = req.body[field];
         }
         if (Object.keys(updates).length === 0) {
             return res.status(400).json({ message: "Provide at least one appointment field to update" });
         }
         const appointment = await Patient.findOneAndUpdate(
-            { appointmentID: req.params.appointmentID },
+            { appointmentID: req.params.appointmentID, ...filter },
             { $set: updates },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         )
         if (!appointment) return res.status(404).json({ message: "Appointment not found" });
         return res.status(200).json({message:"Appointment updated successfully", appointment})
@@ -86,6 +100,16 @@ export async function updateAppointment(req, res) {
         }
         return res.status(500).json({ message: "Could not update appointment" });
     }
+}
+
+export function updateAppointment(req, res) {
+    return updateAppointmentFields(req, res, {}, [
+        ...patientFields, "appointmentDate", "appointmentTime", "doctorName", "appointmentStatus"
+    ]);
+}
+
+export function updateMyAppointment(req, res) {
+    return updateAppointmentFields(req, res, { bookedBy: req.user.id }, patientFields);
 }
 
 export async function deleteAppointment(req, res) {
@@ -119,7 +143,7 @@ export async function updateAppointmentStatus(req, res) {
         const appointment = await Patient.findOneAndUpdate(
             {appointmentID: req.params.appointmentID},
             {appointmentStatus: req.body.appointmentStatus},
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         );
         if (!appointment) return res.status(404).json({ message: "Appointment not found" });
         return res.status(200).json({message: "Appointment status updated successfully", appointment});
@@ -166,7 +190,7 @@ export async function searchAppointment(req, res) {
             };
         }
 
-        const appointments = await Doctor.find(filter);
+        const appointments = await Doctor.findWithPhotoUrls(filter);
 
         res.status(200).json(appointments);
 
